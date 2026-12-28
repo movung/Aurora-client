@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "aurora_client",
+  "version": "${version}",
+  "name": "Aurora Client",
+  "description": "A visual PvP utility client for Minecraft 1.21.4.",
+  "authors": ["Aurora Team"],
+  "environment": "client",
+  "entrypoints": {"client": ["dev.aurora.client.AuroraClient"]},
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
