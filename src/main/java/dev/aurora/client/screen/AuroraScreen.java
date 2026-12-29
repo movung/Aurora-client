@@ -8,20 +8,19 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class AuroraScreen extends Screen {
+
     private String tab = "Combat";
     private String search = "";
-    private String expanded = "";
+    private int scroll = 0;
 
     private int left, top, panelW, panelH;
-    private int scroll = 0;
 
     private static final int PURPLE = 0xFFB36BFF;
     private static final int BG = 0xF5100D20;
-    private static final int CARD = 0xE9282042;
-    private static final int CARD_HOVER = 0xFF443064;
+    private static final int CARD = 0xFF211832;
+    private static final int HOVER = 0xFF38234F;
     private static final int WHITE = 0xFFF4E9FF;
     private static final int MUTED = 0xFFB5A4D0;
-    private static final int BLUE_PURPLE = 0xFF8650D8;
 
     public AuroraScreen() {
         super(Text.literal("Aurora Client"));
@@ -29,8 +28,9 @@ public final class AuroraScreen extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(760, width - 24);
-        panelH = Math.min(480, height - 24);
+        panelW = Math.min(540, width - 40);
+        panelH = Math.min(300, height - 30);
+
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
     }
@@ -38,11 +38,16 @@ public final class AuroraScreen extends Screen {
     private String[] modules() {
         return switch (tab) {
             case "Combat" -> new String[]{
-                "KillAura", "TriggerBot", "AimAssist", "AirStuck", "ShiftTap"
+                "KillAura", "TriggerBot", "AimAssist",
+                "AirStuck", "ShiftTap"
             };
-            case "Visuals" -> new String[]{"Hit particles"};
+            case "Visuals" -> new String[]{
+                "Hit particles"
+            };
             case "HUD" -> new String[]{
-                "Keystrokes HUD", "Coordinates HUD", "Welcome text"
+                "Keystrokes HUD",
+                "Coordinates HUD",
+                "Welcome text"
             };
             case "Misc" -> new String[]{"Coming soon"};
             default -> new String[]{"Aurora Client v0.2.0"};
@@ -76,170 +81,261 @@ public final class AuroraScreen extends Screen {
             case "Coordinates HUD" -> AuroraConfig.coordinates = !AuroraConfig.coordinates;
             case "Welcome text" -> AuroraConfig.welcomeText = !AuroraConfig.welcomeText;
         }
+
         AuroraConfig.save();
     }
 
     private String description(String name) {
         return switch (name) {
-            case "KillAura" -> "Combat module settings";
-            case "TriggerBot" -> "Attack when a target is in sight";
-            case "AimAssist" -> "Aim assistance settings";
-            case "AirStuck" -> "Air movement settings";
+            case "KillAura" -> "Combat settings";
+            case "TriggerBot" -> "Target settings";
+            case "AimAssist" -> "Aim settings";
+            case "AirStuck" -> "Movement settings";
             case "ShiftTap" -> "Movement settings";
-            case "Hit particles" -> "Visual hit effects";
-            case "Keystrokes HUD" -> "Show pressed movement keys";
-            case "Coordinates HUD" -> "Show player coordinates";
-            case "Welcome text" -> "Show welcome message";
+            case "Hit particles" -> "Visual effects";
+            case "Keystrokes HUD" -> "Show pressed keys";
+            case "Coordinates HUD" -> "Show coordinates";
+            case "Welcome text" -> "Welcome message";
             default -> "Aurora Client";
         };
     }
 
-    private void drawCard(DrawContext c, String name, int x, int y, int w, int h,
-                          int mouseX, int mouseY) {
+    private void drawCard(
+        DrawContext c, String name,
+        int x, int y, int w, int h,
+        int mouseX, int mouseY
+    ) {
         boolean hover = mouseX >= x && mouseX <= x + w
             && mouseY >= y && mouseY <= y + h;
 
-        c.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);
+        c.fill(x, y, x + w, y + h, hover ? HOVER : CARD);
         c.fill(x, y, x + w, y + 2, PURPLE);
-        c.fill(x + 12, y + 14, x + 43, y + 45, 0xFF49316B);
 
+        c.fill(x + 9, y + 12, x + 31, y + 34, 0xFF49316B);
         c.drawCenteredTextWithShadow(
-            textRenderer, Text.literal("✦"), x + 27, y + 23, PURPLE
+            textRenderer, Text.literal("✦"),
+            x + 20, y + 18, PURPLE
         );
 
-        c.drawText(textRenderer, name, x + 52, y + 17, WHITE, false);
-        c.drawText(textRenderer, description(name),
-            x + 14, y + 57, MUTED, false);
+        c.drawText(
+            textRenderer, name,
+            x + 38, y + 12, WHITE, false
+        );
 
-        if (!name.equals("Coming soon") &&
-            !name.equals("Aurora Client v0.2.0")) {
+        c.drawText(
+            textRenderer, description(name),
+            x + 10, y + 48, MUTED, false
+        );
+
+        if (!name.equals("Coming soon")
+            && !name.equals("Aurora Client v0.2.0")) {
+
             boolean on = enabled(name);
 
-            int sx = x + w - 56;
-            int sy = y + 16;
+            int sx = x + w - 42;
+            int sy = y + 12;
 
-            c.fill(sx, sy, sx + 42, sy + 22,
-                on ? BLUE_PURPLE : 0xFF51475F);
+            c.fill(
+                sx, sy, sx + 34, sy + 18,
+                on ? PURPLE : 0xFF51475F
+            );
 
-            int knobX = on ? sx + 23 : sx + 3;
-            c.fill(knobX, sy + 3, knobX + 16, sy + 19, 0xFFFFFFFF);
+            int knobX = on ? sx + 19 : sx + 2;
 
-            c.drawText(textRenderer, "⚙", x + w - 31,
-                y + 65, PURPLE, false);
+            c.fill(
+                knobX, sy + 2,
+                knobX + 13, sy + 16,
+                0xFFFFFFFF
+            );
         }
     }
 
     @Override
-    public void render(DrawContext c, int mouseX, int mouseY, float delta) {
-        renderBackground(c, mouseX, mouseY, delta);
+    public void render(
+        DrawContext c, int mouseX, int mouseY, float delta
+    ) {
+        // Затемнение вместо размытия
+        c.fill(0, 0, width, height, 0x66000000);
 
+        // Основное окно
         c.fill(left, top, left + panelW, top + panelH, BG);
+        c.fill(left, top, left + panelW, top + 3, PURPLE);
 
-        // Header
-        c.fill(left, top, left + panelW, top + 4, PURPLE);
-        c.fill(left + 8, top + 8, left + panelW - 8, top + 62,
-            0xFF211733);
+        // Шапка
+        c.fill(
+            left + 7, top + 8,
+            left + panelW - 7, top + 45,
+            0xFF211733
+        );
 
-        c.drawText(textRenderer, "✦ AURORA CLIENT",
-            left + 22, top + 27, WHITE, false);
-        c.drawText(textRenderer, "PURPLE EDITION  •  v0.2.0",
-            left + panelW - 205, top + 27, MUTED, false);
+        c.drawText(
+            textRenderer, "✦ AURORA CLIENT",
+            left + 15, top + 22, WHITE, false
+        );
 
-        // Search field
-        int searchX = left + panelW - 350;
-        int searchY = top + 75;
-        c.fill(searchX, searchY, searchX + 185, searchY + 27,
-            0xFF29203D);
-        c.drawText(textRenderer,
-            search.isEmpty() ? "Search..." : search,
-            searchX + 10, searchY + 9, MUTED, false);
+        c.drawText(
+            textRenderer, "PURPLE EDITION",
+            left + panelW - 120, top + 22,
+            MUTED, false
+        );
 
-        // Sidebar
-        int sideX = left + 12;
-        int sideY = top + 72;
-        c.fill(sideX, sideY, sideX + 145, top + panelH - 12,
-            0xFF201832);
+        // Кнопка закрытия
+        c.drawText(
+            textRenderer, "X",
+            left + panelW - 19, top + 14,
+            PURPLE, false
+        );
 
-        c.drawText(textRenderer, "CATEGORIES",
-            sideX + 13, sideY + 13, MUTED, false);
+        // Боковая панель
+        int sideX = left + 8;
+        int sideY = top + 53;
+
+        c.fill(
+            sideX, sideY,
+            sideX + 105, top + panelH - 9,
+            0xFF201832
+        );
+
+        c.drawText(
+            textRenderer, "MENU",
+            sideX + 10, sideY + 9,
+            MUTED, false
+        );
 
         String[] tabs = {
             "Combat", "Visuals", "HUD", "Misc", "About"
         };
 
         for (int i = 0; i < tabs.length; i++) {
-            int yy = sideY + 36 + i * 42;
+            int yy = sideY + 27 + i * 36;
             boolean selected = tab.equals(tabs[i]);
 
             if (selected) {
-                c.fill(sideX + 7, yy, sideX + 138, yy + 34,
-                    0xFF503475);
-                c.fill(sideX + 7, yy, sideX + 10, yy + 34, PURPLE);
+                c.fill(
+                    sideX + 5, yy,
+                    sideX + 100, yy + 29,
+                    0xFF503475
+                );
+
+                c.fill(
+                    sideX + 5, yy,
+                    sideX + 8, yy + 29,
+                    PURPLE
+                );
             }
 
-            c.drawText(textRenderer, tabs[i],
-                sideX + 17, yy + 12,
-                selected ? WHITE : MUTED, false);
+            c.drawText(
+                textRenderer, tabs[i],
+                sideX + 13, yy + 10,
+                selected ? WHITE : MUTED, false
+            );
         }
 
-        // Main content
-        int contentX = left + 170;
-        int contentY = top + 115;
-        int contentW = panelW - 190;
+        // Заголовок раздела
+        int contentX = left + 125;
+        int contentY = top + 83;
+        int contentW = panelW - 137;
 
-        c.drawText(textRenderer, tab,
-            contentX, top + 88, WHITE, false);
+        c.drawText(
+            textRenderer, tab,
+            contentX, top + 59, WHITE, false
+        );
 
+        // Поиск
+        int searchX = left + panelW - 112;
+        int searchY = top + 54;
+
+        c.fill(
+            searchX, searchY,
+            searchX + 100, searchY + 22,
+            0xFF29203D
+        );
+
+        c.drawText(
+            textRenderer,
+            search.isEmpty() ? "Search..." : search,
+            searchX + 5, searchY + 7,
+            MUTED, false
+        );
+
+        // Карточки
         String[] list = modules();
-        int cardGap = 12;
-        int cardW = (contentW - cardGap) / 2;
-        int cardH = 100;
+
+        int gap = 7;
+        int cardW = (contentW - gap) / 2;
+        int cardH = 68;
 
         int shown = 0;
+
         for (String name : list) {
-            if (!search.isEmpty() &&
-                !name.toLowerCase().contains(search.toLowerCase())) {
+            if (!search.isEmpty()
+                && !name.toLowerCase().contains(search.toLowerCase())) {
                 continue;
             }
 
             int col = shown % 2;
             int row = shown / 2;
-            int x = contentX + col * (cardW + cardGap);
-            int y = contentY + row * (cardH + 12) - scroll;
 
-            if (y + cardH > contentY - 5 &&
-                y < top + panelH - 20) {
-                drawCard(c, name, x, y, cardW, cardH, mouseX, mouseY);
+            int x = contentX + col * (cardW + gap);
+            int y = contentY + row * (cardH + gap) - scroll;
+
+            if (y + cardH > contentY && y < top + panelH - 10) {
+                drawCard(
+                    c, name, x, y,
+                    cardW, cardH, mouseX, mouseY
+                );
             }
+
             shown++;
         }
 
-        c.drawText(textRenderer, "RIGHT SHIFT  •  AURORA MENU",
-            left + 20, top + panelH - 24, MUTED, false);
+        c.drawText(
+            textRenderer, "RIGHT SHIFT  •  AURORA",
+            left + 13, top + panelH - 18,
+            MUTED, false
+        );
 
         super.render(c, mouseX, mouseY, delta);
     }
 
+    private boolean inside(
+        int mx, int my,
+        int x, int y, int w, int h
+    ) {
+        return mx >= x && mx <= x + w
+            && my >= y && my <= y + h;
+    }
+
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(
+        double mouseX, double mouseY, int button
+    ) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
 
         int mx = (int) mouseX;
         int my = (int) mouseY;
 
-        if (mx > left + panelW - 30 && my < top + 60) {
+        if (inside(
+            mx, my,
+            left + panelW - 25, top + 7, 25, 30
+        )) {
             close();
             return true;
         }
 
-        int sideX = left + 12;
-        int sideY = top + 108;
+        int sideX = left + 8;
+        int sideY = top + 80;
 
-        String[] tabs = {"Combat", "Visuals", "HUD", "Misc", "About"};
+        String[] tabs = {
+            "Combat", "Visuals", "HUD", "Misc", "About"
+        };
 
         for (int i = 0; i < tabs.length; i++) {
-            int yy = sideY + i * 42;
-            if (inside(mx, my, sideX + 7, yy, 131, 34)) {
+            int yy = sideY + i * 36;
+
+            if (inside(mx, my, sideX + 5, yy, 95, 29)) {
                 tab = tabs[i];
                 scroll = 0;
                 search = "";
@@ -247,56 +343,51 @@ public final class AuroraScreen extends Screen {
             }
         }
 
-        int searchX = left + panelW - 350;
-        int searchY = top + 75;
-        if (inside(mx, my, searchX, searchY, 185, 27)) {
+        int searchX = left + panelW - 112;
+        int searchY = top + 54;
+
+        if (inside(mx, my, searchX, searchY, 100, 22)) {
             search = "";
             return true;
         }
 
-        int contentX = left + 170;
-        int contentY = top + 115;
-        int contentW = panelW - 190;
-        int gap = 12;
+        int contentX = left + 125;
+        int contentY = top + 83;
+        int contentW = panelW - 137;
+
+        int gap = 7;
         int cardW = (contentW - gap) / 2;
-        int cardH = 100;
+        int cardH = 68;
 
         String[] list = modules();
         int shown = 0;
 
         for (String name : list) {
-            if (!search.isEmpty() &&
-                !name.toLowerCase().contains(search.toLowerCase())) {
+            if (!search.isEmpty()
+                && !name.toLowerCase().contains(search.toLowerCase())) {
                 continue;
             }
 
             int col = shown % 2;
             int row = shown / 2;
+
             int x = contentX + col * (cardW + gap);
             int y = contentY + row * (cardH + gap) - scroll;
 
             if (inside(mx, my, x, y, cardW, cardH)) {
-                if (name.equals("Coming soon") ||
-                    name.equals("Aurora Client v0.2.0")) {
-                    return true;
-                }
-
-                if (mx >= x + cardW - 42 && my >= y + 55) {
-                    expanded = name;
+                if (name.equals("Coming soon")
+                    || name.equals("Aurora Client v0.2.0")) {
                     return true;
                 }
 
                 toggle(name);
                 return true;
             }
+
             shown++;
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    private boolean inside(int mx, int my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
 
     @Override
@@ -305,26 +396,38 @@ public final class AuroraScreen extends Screen {
             search += chr;
             return true;
         }
+
         return super.charTyped(chr, modifiers);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
+    public boolean keyPressed(
+        int keyCode, int scanCode, int modifiers
+    ) {
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE
+            && !search.isEmpty()) {
             search = search.substring(0, search.length() - 1);
             return true;
         }
+
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             close();
             return true;
         }
+
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY,
-                                 double horizontalAmount, double verticalAmount) {
-        scroll = Math.max(0, scroll - (int) (verticalAmount * 35));
+    public boolean mouseScrolled(
+        double mouseX, double mouseY,
+        double horizontalAmount, double verticalAmount
+    ) {
+        scroll = Math.max(
+            0, Math.min(300,
+            scroll - (int) (verticalAmount * 25))
+        );
+
         return true;
     }
 
