@@ -155,7 +155,10 @@ public final class AuroraScreen extends Screen {
     public void render(
         DrawContext c, int mouseX, int mouseY, float delta
     ) {
-        // Полностью непрозрачный фон вместо размытия
+        // Сначала стандартный фон Minecraft
+        super.render(c, mouseX, mouseY, delta);
+
+        // Затем полностью непрозрачный фон Aurora
         c.fill(0, 0, width, height, 0xFF080614);
 
         // Основное окно
@@ -180,7 +183,7 @@ public final class AuroraScreen extends Screen {
             MUTED, false
         );
 
-        // Кнопка закрытия
+        // Закрытие
         c.drawText(
             textRenderer, "X",
             left + panelW - 19, top + 14,
@@ -295,8 +298,6 @@ public final class AuroraScreen extends Screen {
             left + 13, top + panelH - 18,
             MUTED, false
         );
-
-        super.render(c, mouseX, mouseY, delta);
     }
 
     private boolean inside(
