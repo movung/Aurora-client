@@ -7,8 +7,13 @@
   "authors": ["Aurora Team"],
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.aurora.client.AuroraClient"]
+    "client": [
+      "dev.aurora.client.AuroraClient"
+    ]
   },
+  "mixins": [
+    "aurora_client.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "1.21.4",
