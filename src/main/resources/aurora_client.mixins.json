@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.aurora.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AuroraTitleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
