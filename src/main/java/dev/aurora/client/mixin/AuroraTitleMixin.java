@@ -14,9 +14,10 @@ public class AuroraTitleMixin {
 
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void aurora$replaceTitleScreen(Screen screen, CallbackInfo ci) {
-        if (screen instanceof TitleScreen) {
+        if (screen != null && screen.getClass() == TitleScreen.class) {
             ci.cancel();
-            ((MinecraftClient) (Object) this).setScreen(new AuroraTitleScreen());
+            MinecraftClient client = (MinecraftClient) (Object) this;
+            client.setScreen(new AuroraTitleScreen());
         }
     }
 }
