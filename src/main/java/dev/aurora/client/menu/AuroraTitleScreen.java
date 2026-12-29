@@ -3,10 +3,11 @@ package dev.aurora.client.menu;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public class AuroraTitleScreen extends Screen {
 
@@ -14,8 +15,8 @@ public class AuroraTitleScreen extends Screen {
     private static final int BUTTON = 0xCC21183D;
     private static final int HOVER = 0xFF59318A;
 
-    private int buttonWidth = 180;
-    private int buttonHeight = 28;
+    private final int buttonWidth = 180;
+    private final int buttonHeight = 28;
     private int startY;
 
     public AuroraTitleScreen() {
@@ -31,13 +32,8 @@ public class AuroraTitleScreen extends Screen {
     public void render(DrawContext context, int mouseX,
                        int mouseY, float delta) {
 
-        // Тёмный сине-фиолетовый фон
         context.fill(0, 0, width, height, 0xFF080D20);
 
-        // Лёгкое затемнение по краям
-        context.fill(0, 0, width, height, 0x44000000);
-
-        // Логотип A
         context.drawCenteredTextWithShadow(
             textRenderer,
             Text.literal("A"),
@@ -95,6 +91,7 @@ public class AuroraTitleScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX,
                                 double mouseY, int button) {
+
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -110,8 +107,8 @@ public class AuroraTitleScreen extends Screen {
                 switch (i) {
                     case 0 -> client.setScreen(new SelectWorldScreen(this));
                     case 1 -> client.setScreen(new MultiplayerScreen(this));
-                    case 2 -> client.setScreen(new TitleScreen());
-                    case 3 -> client.setScreen(new TitleScreen());
+                    case 2 -> client.setScreen(new AccountManagerScreen(this));
+                    case 3 -> client.setScreen(new OptionsScreen(this, client.options));
                     case 4 -> client.scheduleStop();
                 }
 
@@ -120,6 +117,68 @@ public class AuroraTitleScreen extends Screen {
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static class AccountManagerScreen extends Screen {
+
+        private final Screen parent;
+
+        protected AccountManagerScreen(Screen parent) {
+            super(Text.literal("Account Manager"));
+            this.parent = parent;
+        }
+
+        @Override
+        public void render(DrawContext context, int mouseX,
+                           int mouseY, float delta) {
+
+            context.fill(0, 0, width, height, 0xFF080D20);
+
+            context.drawCenteredTextWithShadow(
+                textRenderer,
+                Text.literal("ACCOUNT MANAGER"),
+                width / 2,
+                height / 3,
+                0xFFE9D9FF
+            );
+
+            context.drawCenteredTextWithShadow(
+                textRenderer,
+                Text.literal("Current account: " +
+                    client.getSession().getUsername()),
+                width / 2,
+                height / 2,
+                0xFFFFFFFF
+            );
+
+            context.drawCenteredTextWithShadow(
+                textRenderer,
+                Text.literal("Account switching is not implemented yet"),
+                width / 2,
+                height / 2 + 25,
+                PURPLE
+            );
+
+            context.drawCenteredTextWithShadow(
+                textRenderer,
+                Text.literal("ESC - Back"),
+                width / 2,
+                height - 35,
+                0xFFFFFFFF
+            );
+
+            super.render(context, mouseX, mouseY, delta);
+        }
+
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                client.setScreen(parent);
+                return true;
+            }
+
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
     }
 
     @Override
