@@ -16,9 +16,9 @@ public final class AuroraScreen extends Screen {
     private int left, top, panelW, panelH;
 
     private static final int PURPLE = 0xFFB36BFF;
-    private static final int BG = 0xF5100D20;
-    private static final int CARD = 0xFF211832;
-    private static final int HOVER = 0xFF38234F;
+    private static final int BG = 0xFF100D20;
+    private static final int CARD = 0xFF241638;
+    private static final int HOVER = 0xFF49306B;
     private static final int WHITE = 0xFFF4E9FF;
     private static final int MUTED = 0xFFB5A4D0;
 
@@ -112,6 +112,7 @@ public final class AuroraScreen extends Screen {
         c.fill(x, y, x + w, y + 2, PURPLE);
 
         c.fill(x + 9, y + 12, x + 31, y + 34, 0xFF49316B);
+
         c.drawCenteredTextWithShadow(
             textRenderer, Text.literal("✦"),
             x + 20, y + 18, PURPLE
@@ -154,8 +155,8 @@ public final class AuroraScreen extends Screen {
     public void render(
         DrawContext c, int mouseX, int mouseY, float delta
     ) {
-        // Затемнение вместо размытия
-        c.fill(0, 0, width, height, 0x66000000);
+        // Полностью непрозрачный фон вместо размытия
+        c.fill(0, 0, width, height, 0xFF080614);
 
         // Основное окно
         c.fill(left, top, left + panelW, top + panelH, BG);
