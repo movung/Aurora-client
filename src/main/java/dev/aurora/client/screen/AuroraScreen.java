@@ -9,6 +9,8 @@ import org.lwjgl.glfw.GLFW;
 
 public final class AuroraScreen extends Screen {
 
+    private static final float UI_SCALE = 0.80f;
+
     private static final int PURPLE = 0xFFB66CFF;
     private static final int WHITE = 0xFFF7F0FF;
     private static final int MUTED = 0xFFB5A7C9;
@@ -142,7 +144,18 @@ public final class AuroraScreen extends Screen {
 
         super.render(c, mouseX, mouseY, delta);
 
-        // Основная оболочка
+        var matrices = c.getMatrices();
+        matrices.push();
+
+        float offsetX = width * (1.0f - UI_SCALE) / 2.0f;
+        float offsetY = height * (1.0f - UI_SCALE) / 2.0f;
+
+        matrices.translate(offsetX, offsetY, 0);
+        matrices.scale(UI_SCALE, UI_SCALE, 1.0f);
+
+        int scaledMouseX = (int) ((mouseX - offsetX) / UI_SCALE);
+        int scaledMouseY = (int) ((mouseY - offsetY) / UI_SCALE);
+
         c.fill(panelX, panelY,
                panelX + panelW, panelY + panelH,
                0xD9080612);
@@ -150,7 +163,6 @@ public final class AuroraScreen extends Screen {
         c.fill(panelX, panelY,
                panelX + panelW, panelY + 3, PURPLE);
 
-        // Верхняя панель
         c.fill(panelX + 8, panelY + 9,
                panelX + panelW - 8, panelY + 49,
                0xFF21172F);
@@ -167,7 +179,6 @@ public final class AuroraScreen extends Screen {
                    panelX + panelW - 24, panelY + 19,
                    PURPLE, false);
 
-        // Поиск
         int searchW = Math.min(150, panelW / 4);
         int searchX = panelX + panelW - searchW - 42;
         int searchY = panelY + 14;
@@ -181,7 +192,6 @@ public final class AuroraScreen extends Screen {
                    searchX + 7, searchY + 9,
                    WHITE, false);
 
-        // Пять колонок
         int gap = 7;
         int startX = panelX + 10;
         int startY = panelY + 61;
@@ -213,13 +223,12 @@ public final class AuroraScreen extends Screen {
                 }
 
                 drawModule(c, name, x + 6, y,
-                           colW - 12, mouseX, mouseY);
+                           colW - 12, scaledMouseX, scaledMouseY);
 
                 y += 43;
             }
         }
 
-        // Config Manager
         int configY = panelY + panelH - 51;
 
         c.fill(panelX + 10, configY,
@@ -245,11 +254,19 @@ public final class AuroraScreen extends Screen {
         c.drawText(textRenderer, "RIGHT SHIFT  •  AURORA",
                    panelX + 12, panelY + panelH - 9,
                    MUTED, false);
+
+        matrices.pop();
     }
 
     @Override
     public boolean mouseClicked(double mouseX,
                                 double mouseY, int button) {
+        double offsetX = width * (1.0 - UI_SCALE) / 2.0;
+        double offsetY = height * (1.0 - UI_SCALE) / 2.0;
+
+        mouseX = (mouseX - offsetX) / UI_SCALE;
+        mouseY = (mouseY - offsetY) / UI_SCALE;
+
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
